@@ -1,0 +1,227 @@
+{
+  "hardware": {
+    "cpu": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics     ",
+    "cores": 16,
+    "ram_gb": 15.3,
+    "platform": "win32 x64"
+  },
+  "rowCounts": {
+    "auth_users": "1000002",
+    "profiles": "1000000",
+    "memberships": "1000000",
+    "loyalty_cycles": "1500000",
+    "purchases": "5000000",
+    "stamp_events": "5000000",
+    "qr_claims": "5000000",
+    "notifications": "5000000",
+    "audit_logs": "5000000"
+  },
+  "databaseSize": {
+    "pretty": "8741 MB",
+    "bytes": "9165445663"
+  },
+  "tableSizes": [
+    {
+      "table_name": "public.purchases",
+      "heap_size": "1149 MB",
+      "index_size": "1429 MB",
+      "total_size": "2578 MB",
+      "total_bytes": "2703155200"
+    },
+    {
+      "table_name": "public.qr_claims",
+      "heap_size": "908 MB",
+      "index_size": "844 MB",
+      "total_size": "1752 MB",
+      "total_bytes": "1837490176"
+    },
+    {
+      "table_name": "public.notifications",
+      "heap_size": "710 MB",
+      "index_size": "578 MB",
+      "total_size": "1288 MB",
+      "total_bytes": "1350647808"
+    },
+    {
+      "table_name": "public.audit_logs",
+      "heap_size": "673 MB",
+      "index_size": "473 MB",
+      "total_size": "1147 MB",
+      "total_bytes": "1202544640"
+    },
+    {
+      "table_name": "public.stamp_events",
+      "heap_size": "558 MB",
+      "index_size": "458 MB",
+      "total_size": "1016 MB",
+      "total_bytes": "1065680896"
+    },
+    {
+      "table_name": "public.loyalty_cycles",
+      "heap_size": "152 MB",
+      "index_size": "217 MB",
+      "total_size": "370 MB",
+      "total_bytes": "387727360"
+    },
+    {
+      "table_name": "public.memberships",
+      "heap_size": "112 MB",
+      "index_size": "172 MB",
+      "total_size": "284 MB",
+      "total_bytes": "297959424"
+    },
+    {
+      "table_name": "public.profiles",
+      "heap_size": "89 MB",
+      "index_size": "82 MB",
+      "total_size": "170 MB",
+      "total_bytes": "178765824"
+    },
+    {
+      "table_name": "auth.users",
+      "heap_size": "65 MB",
+      "index_size": "60 MB",
+      "total_size": "125 MB",
+      "total_bytes": "131457024"
+    },
+    {
+      "table_name": "public.schemes",
+      "heap_size": "8192 bytes",
+      "index_size": "32 kB",
+      "total_size": "80 kB",
+      "total_bytes": "81920"
+    },
+    {
+      "table_name": "public.stores",
+      "heap_size": "8192 bytes",
+      "index_size": "32 kB",
+      "total_size": "80 kB",
+      "total_bytes": "81920"
+    },
+    {
+      "table_name": "public.staff_memberships",
+      "heap_size": "8192 bytes",
+      "index_size": "32 kB",
+      "total_size": "80 kB",
+      "total_bytes": "81920"
+    },
+    {
+      "table_name": "public.store_media",
+      "heap_size": "8192 bytes",
+      "index_size": "32 kB",
+      "total_size": "80 kB",
+      "total_bytes": "81920"
+    },
+    {
+      "table_name": "public.scheme_versions",
+      "heap_size": "8192 bytes",
+      "index_size": "16 kB",
+      "total_size": "64 kB",
+      "total_bytes": "65536"
+    },
+    {
+      "table_name": "public.refunds",
+      "heap_size": "0 bytes",
+      "index_size": "24 kB",
+      "total_size": "32 kB",
+      "total_bytes": "32768"
+    },
+    {
+      "table_name": "public.consents",
+      "heap_size": "0 bytes",
+      "index_size": "16 kB",
+      "total_size": "24 kB",
+      "total_bytes": "24576"
+    },
+    {
+      "table_name": "public.member_data_requests",
+      "heap_size": "0 bytes",
+      "index_size": "16 kB",
+      "total_size": "24 kB",
+      "total_bytes": "24576"
+    },
+    {
+      "table_name": "public.notification_outbox",
+      "heap_size": "0 bytes",
+      "index_size": "16 kB",
+      "total_size": "24 kB",
+      "total_bytes": "24576"
+    },
+    {
+      "table_name": "public.enrollment_scans",
+      "heap_size": "0 bytes",
+      "index_size": "16 kB",
+      "total_size": "16 kB",
+      "total_bytes": "16384"
+    }
+  ],
+  "explainPlansMs": {
+    "ops_members_phone": {
+      "exec_ms": 1131.98,
+      "plan_ms": 0.07
+    },
+    "ops_members_code": {
+      "exec_ms": 1109.38,
+      "plan_ms": 0.04
+    },
+    "ops_members_name": {
+      "exec_ms": 1168.07,
+      "plan_ms": 0.04
+    },
+    "ops_members_page1": {
+      "exec_ms": 1981.44,
+      "plan_ms": 0.06
+    },
+    "invoice_lookup": {
+      "exec_ms": 248696.46,
+      "plan_ms": 0.24
+    },
+    "ops_members_phone_exact": {
+      "exec_ms": 875.63
+    },
+    "member_wallet": {
+      "exec_ms": 5.52
+    }
+  },
+  "workloadLatencies": {
+    "failures": 0,
+    "loginLookup": {
+      "count": 80,
+      "p50_ms": 1.44,
+      "p95_ms": 218.6,
+      "max_ms": 273.81
+    },
+    "memberSearch": {
+      "count": 80,
+      "p50_ms": 1467.45,
+      "p95_ms": 1752.17,
+      "max_ms": 1952.25
+    },
+    "preparePurchase": {
+      "count": 80,
+      "p50_ms": 4.27,
+      "p95_ms": 115.25,
+      "max_ms": 173.42
+    },
+    "memberWalletAndConfirm": {
+      "count": 80,
+      "p50_ms": 7.61,
+      "p95_ms": 22.45,
+      "max_ms": 25.92
+    },
+    "finalizePurchase": {
+      "count": 80,
+      "p50_ms": 5.56,
+      "p95_ms": 58.81,
+      "max_ms": 64.83
+    }
+  },
+  "restoreVerification": {
+    "verified": true,
+    "restoredMembers": 150,
+    "restoredCompletedGoldPaise": "280000000",
+    "restoredDiscountsPaise": "2000000",
+    "restoredStampsIssued": 80,
+    "restoredOutstandingClaims": 1
+  }
+}

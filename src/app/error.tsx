@@ -1,0 +1,2 @@
+'use client'
+export default function ErrorPage({reset}:{error:Error;reset:()=>void}){return <main className="mx-auto max-w-lg p-8 pt-24"><h1 className="text-3xl">Unable to load this page</h1><p className="my-5">Check your connection and try again. If you just submitted an invoice, review its status before retrying.</p><button onClick={reset} className="rounded bg-black px-5 py-3 text-white">Try again</button></main>}

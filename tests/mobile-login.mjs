@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import { chromium, expect } from '@playwright/test'
+import { nativeStack } from './native-stack.mjs'
+
+const stack = await nativeStack()
+let browser
+try {
+  browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true })
+  for (const mode of ['join', 'login']) {
+    await page.goto(stack.site + (mode === 'join' ? '/join/nagare-saraf' : '/login'))
+    if (mode === 'join') {
+      await page.getByLabel('Full name').fill('Mobile Test')
+      await page.getByRole('checkbox', { name: /I accept/ }).check()
+    }
+    await page.getByLabel(/Indian mobile number/).fill(mode === 'join' ? stack.phones.customer.slice(-10) : '+91 ' + stack.phones.customer.slice(-10))
+    await page.getByRole('button', { name: 'Send OTP' }).click()
+    await page.getByLabel('One-time code').fill(stack.otp)
+    await page.getByRole('button', { name: 'Verify & continue' }).click()
+    await expect(page.getByRole('heading', { name: 'Welcome, Mobile Test' })).toBeVisible({ timeout: 15000 })
+    if (mode === 'join') {
+      await page.goto(stack.site + '/app/profile')
+      await page.getByRole('button', { name: 'Sign out' }).click()
+      await expect(page).toHaveURL(stack.site + '/')
+    }
+  }
+  assert.equal((await stack.sql.query('select count(*)::int n from memberships')).rows[0].n, 1)
+  console.log('Passed mobile enrollment, sign-out and returning-member OTP login with +91.')
+} finally { await browser?.close(); await stack.close() }
+

@@ -1,0 +1,8 @@
+.qr-reader {display:grid;gap:12px;max-width:34rem;color:#272019}
+.qr-camera {position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:2/1;overflow:hidden;background:#171610;color:#ead18a;border-radius:10px}
+.qr-camera:after {position:absolute;content:"";width:min(35%,144px);aspect-ratio:1;border:1px dashed #dbbd74;border-radius:8px;pointer-events:none}
+.qr-camera video {width:100%;height:100%;object-fit:cover}
+.qr-reader form {display:grid;gap:8px}.qr-reader label {font-weight:600}
+.qr-reader input {width:100%;min-height:46px;padding:8px;border-radius:6px;border:1px solid #82745d;background:#fffdf8;color:#211c15}
+.qr-reader .qr-action {min-height:46px;border:1px solid #8c7950;border-radius:6px;color:#211c15;background:#f1d58a;font:inherit;display:flex;gap:8px;align-items:center;justify-content:center;padding:8px 14px;cursor:pointer}
+.qr-reader p:empty {display:none}.qr-reader p {margin:0}.qr-reader :focus-visible {outline:3px solid #856203;outline-offset:3px}

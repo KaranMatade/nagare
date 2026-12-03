@@ -1,0 +1,1 @@
+export default function Loading(){return <main aria-live="polite" aria-busy="true" className="mx-auto max-w-4xl p-12"><p>Loading Suvarn Labh…</p><div aria-hidden className="mt-8 h-36 animate-pulse rounded-xl bg-stone-200"/></main>}
