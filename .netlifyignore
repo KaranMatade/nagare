@@ -1,0 +1,10 @@
+.env*
+!.env.example
+.git/
+.netlify/
+.next/
+node_modules/
+playwright-report/
+test-results/
+*.tsbuildinfo
+supabase/.temp/
