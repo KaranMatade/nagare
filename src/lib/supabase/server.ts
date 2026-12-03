@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
 export type AuthProviderStatus = {
-  phone: boolean
+  configured: boolean
   email: boolean
   google: boolean
 }
@@ -18,18 +18,16 @@ export function dbConfigured() {
 
 export function authConfigured() {
   const secretOk = (process.env.AUTH_FLOW_SECRET?.length ?? 0) >= 32
-  if (process.env.NODE_ENV === 'production') {
-    return Boolean(dbConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY && secretOk)
-  }
   return Boolean(dbConfigured() && secretOk)
 }
 
 export async function authProvidersStatus(): Promise<AuthProviderStatus> {
-  if (!authConfigured()) return { phone: false, email: false, google: false }
+  if (!dbConfigured()) return { configured: false, email: false, google: false }
   const url = process.env.SUPABASE_URL!
   const key = process.env.SUPABASE_PUBLISHABLE_KEY!
+  const emailSecretReady = authConfigured()
   if (url.startsWith('http://127.0.0.1') || url.startsWith('http://localhost')) {
-    return { phone: true, email: true, google: false }
+    return { configured: emailSecretReady, email: emailSecretReady, google: false }
   }
   const now = Date.now()
   if (
@@ -37,7 +35,7 @@ export async function authProvidersStatus(): Promise<AuthProviderStatus> {
     cachedProviders.url === url &&
     now - cachedProviders.checkedAt < 15000
   ) {
-    return cachedProviders.status
+    return { ...cachedProviders.status, configured: emailSecretReady, email: emailSecretReady && cachedProviders.status.email }
   }
   try {
     const res = await fetch(`${url.replace(/\/$/, '')}/auth/v1/settings`, {
@@ -45,24 +43,20 @@ export async function authProvidersStatus(): Promise<AuthProviderStatus> {
       signal: AbortSignal.timeout(1500),
       cache: 'no-store',
     })
-    if (!res.ok) return { phone: true, email: true, google: false }
+    if (!res.ok) return { configured: emailSecretReady, email: emailSecretReady, google: false }
     const data = (await res.json()) as {
-      external?: { phone?: boolean; email?: boolean; google?: boolean }
+      external?: { email?: boolean; google?: boolean }
     }
     const status: AuthProviderStatus = {
-      phone: data.external?.phone !== false,
-      email: data.external?.email !== false,
+      configured: emailSecretReady,
+      email: emailSecretReady && data.external?.email !== false,
       google: data.external?.google === true,
     }
     cachedProviders = { url, status, checkedAt: now }
     return status
   } catch {
-    return { phone: true, email: true, google: false }
+    return { configured: emailSecretReady, email: emailSecretReady, google: false }
   }
-}
-
-export async function phoneProviderEnabled(): Promise<boolean> {
-  return (await authProvidersStatus()).phone
 }
 
 export async function createClient() {

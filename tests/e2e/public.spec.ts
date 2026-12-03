@@ -46,15 +46,15 @@ test('keyboard users can skip the header and expand the discount explanation', a
   await expect(page.locator('#milestones ol > li')).toHaveCount(5)
 })
 
-test('login validates an Indian mobile number before requesting an OTP', async ({page}) => {
+test('login validates an email address before requesting a verification code', async ({page}) => {
   await page.goto('/login')
-  const setup = page.getByText('Mobile login is awaiting SMS service setup. Please contact the store.')
-  if (await setup.isVisible()) { await expect(page.getByRole('button', {name:'Send OTP'})).toHaveCount(0); return }
-  const phone = page.getByRole('textbox', {name:/Indian mobile number/})
-  await phone.fill('12345')
-  await page.getByRole('button', {name:'Send OTP'}).click()
-  await expect(phone).toHaveAttribute('aria-invalid', 'true')
-  await expect(page.getByText('Enter a valid 10-digit Indian mobile number.')).toBeVisible()
+  const setup = page.getByText(/awaiting hosting environment configuration|awaiting AUTH_FLOW_SECRET configuration/)
+  if (await setup.isVisible()) { await expect(page.getByRole('button', {name:'Send email code'})).toHaveCount(0); return }
+  const email = page.getByRole('textbox', {name:/Email address/})
+  await email.fill('not-an-email')
+  await page.getByRole('button', {name:'Send email code'}).click()
+  await expect(email).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByText('Enter a valid email address.')).toBeVisible()
 })
 
 test('enrollment presents its terms or explains that enrollment is unavailable', async ({page}) => {
@@ -62,12 +62,12 @@ test('enrollment presents its terms or explains that enrollment is unavailable',
   await page.getByRole('link', {name:'Join Rewards', exact:true}).click()
   await expect(page).toHaveURL(/\/join\/nagare-saraf$/)
   await expect(page.getByRole('heading',{name:'Join Suvarn Labh.'})).toBeVisible()
-  if (await page.getByRole('button',{name:'Send OTP'}).count()) {
-    await page.getByRole('button',{name:'Send OTP'}).click()
+  if (await page.getByRole('button',{name:'Verify email & join'}).count()) {
+    await page.getByRole('button',{name:'Verify email & join'}).click()
     await expect(page.getByText('Accept the terms to join.')).toBeVisible()
     await expect(page.getByRole('checkbox',{name:/marketing updates/})).not.toBeChecked()
   } else {
-    await expect(page.getByRole('status').filter({hasText:/Enrollment/})).toBeVisible()
+    await expect(page.getByRole('status').filter({hasText:/Enrollment|hosting/})).toBeVisible()
   }
 })
 

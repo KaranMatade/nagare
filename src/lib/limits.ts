@@ -28,9 +28,6 @@ export async function limit(
     .digest('hex')
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('Service is awaiting configuration.')
-    }
     const now = Date.now()
     const current = devWindows.get(hashed)
     if (!current || current.windowEnd <= now) {

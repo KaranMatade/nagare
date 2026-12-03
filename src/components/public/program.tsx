@@ -175,11 +175,11 @@ export function HomeProgram({ scheme, lang }: { scheme: PublicScheme; lang: Publ
       }));
 
   const steps = mr ? [
-    ["मोबाइलवर नोंदणी करा", "दुकानातील QR स्कॅन करा किंवा ऑनलाइन नोंदणी करा. तुमचा मोबाइल क्रमांक OTP ने पडताळा."],
+    ["ईमेल किंवा Google ने सामील व्हा", "दुकानातील QR स्कॅन करा किंवा ऑनलाइन नोंदणी करा. काउंटरवर शोधासाठी तुमचा मोबाइल क्रमांक द्या आणि ईमेल किंवा Google ने पडताळणी करा."],
     ["बिलिंग काउंटरवर कार्ड दाखवा", minimum + " किंवा त्याहून अधिक किमतीची पात्र सोन्याची खरेदी करताना तुमचा सदस्य QR दाखवा."],
     ["बिल तपासा आणि स्टॅम्प मिळवा", "बिलाचा QR स्कॅन करून तपशीलांची पुष्टी करा. कर्मचाऱ्याने बिल अंतिम केल्यानंतर तुमचे कार्ड अद्ययावत होते."],
   ] : [
-    ["Join with your mobile", "Scan the store QR or register online. Verify your mobile number with a one-time code."],
+    ["Join with email or Google", "Scan the store QR or register online. Enter your mobile number for counter lookup and verify via email or Google."],
     ["Show your membership card", "Present your membership QR at billing when you buy eligible gold worth " + minimum + " or more."],
     ["Confirm and collect", "Scan the invoice QR, review the discount and confirm. Your stamp appears once the store finalizes your purchase."],
   ];
@@ -188,12 +188,12 @@ export function HomeProgram({ scheme, lang }: { scheme: PublicScheme; lang: Publ
     ["सवलत कशावर मिळते?", "सवलत फक्त त्या पात्र खरेदीच्या घडणावळीवर लागू होते. सोन्याचे मूल्य सवलतीच्या गणनेत धरले जात नाही."],
     ["कोणती खरेदी पात्र ठरते?", "एकाच अंतिम आणि पडताळलेल्या बिलात पात्र सोन्याचे मूल्य किमान " + minimum + " असावे. काउंटरवर तुमच्या बिलातील पात्र रक्कम तपासा."],
     ["पाच स्टॅम्प मिळाल्यानंतर काय होते?", "पूर्ण झालेले कार्ड आणि त्याची बचत तुमच्या इतिहासात दिसतात. नवीन कार्ड दुकानाच्या योजनेतील पुनरारंभ नियमांनुसार सुरू होऊ शकते."],
-    ["माझा फोन बदलला तर काय करावे?", "त्याच नोंदणीकृत क्रमांकाने OTP वापरून पुन्हा लॉगिन करा. क्रमांक उपलब्ध नसेल तर दुकानात खाते पडताळणीसाठी संपर्क करा."],
+    ["माझा फोन बदलला तर काय करावे?", "त्याच नोंदणीकृत ईमेलवर कोड मिळवून किंवा Google ने पुन्हा लॉगिन करा. ईमेल उपलब्ध नसेल तर दुकानात खाते पडताळणीसाठी संपर्क करा."],
   ] : [
     ["What does the discount apply to?", "The discount applies to eligible making charges on the corresponding purchase. The gold value is excluded from the discount calculation."],
     ["Which purchases qualify?", "A single finalized and verified invoice must include at least " + minimum + " in eligible gold. Ask the billing team to identify the eligible amount on your invoice."],
     ["What happens after five stamps?", "Your completed card and savings remain in your history. A new card can begin if the store has enabled another reward cycle."],
-    ["Can I access my card on a new phone?", "Sign in with your registered mobile number and verify the one-time code. If you have lost access to that number, contact the store for account verification."],
+    ["Can I access my card on a new phone?", "Sign in with your registered email code or Continue with Google. If you have lost access to that account, contact the store for verification."],
   ];
   return <>
     <section className="sl-hero">

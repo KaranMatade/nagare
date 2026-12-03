@@ -16,14 +16,19 @@ try {
   const page=await context.newPage();page.setDefaultTimeout(16000)
   return page
  }
- async function enter(page,path,phone,name){
+ async function enter(page,path,email,phone,name){
   await page.goto(stack.site+path)
-  if(name){await page.getByLabel('Full name').fill(name);await page.getByRole('checkbox',{name:/I accept/}).check()}
-  await page.getByLabel(/Indian mobile number/).fill(phone.slice(-10))
-  await page.getByRole('button',{name:'Send OTP'}).click()
+  if(name){
+   await page.getByLabel('Full name').fill(name)
+   await page.getByLabel(/Indian mobile number/).fill(phone.slice(-10))
+   await page.getByRole('checkbox',{name:/I accept/}).check()
+  }
+  await page.getByLabel('Email address').fill(email)
+  await page.getByRole('button',{name:name?'Verify email & join':'Send email code'}).click()
   await expectUi(page.getByLabel('One-time code')).toBeVisible()
-  if(name){await page.getByLabel('One-time code').fill(stack.otp==='111111'?'222222':'111111');await page.getByRole('button',{name:'Verify & continue'}).click();await expectUi(page.getByText('This code is incorrect or has expired.')).toBeVisible()}
-  await page.getByLabel('One-time code').fill(stack.otp)
+  const code=await stack.emailOtpFor(email)
+  if(name){await page.getByLabel('One-time code').fill(code==='111111'?'222222':'111111');await page.getByRole('button',{name:'Verify & continue'}).click();await expectUi(page.getByText('This code is incorrect or has expired.')).toBeVisible()}
+  await page.getByLabel('One-time code').fill(code)
   await page.getByRole('button',{name:'Verify & continue'}).click()
  }
  async function fits(page){
@@ -35,14 +40,14 @@ try {
   if(dir){await mkdir(resolve(dir),{recursive:true});await page.screenshot({path:join(dir,name+'.png'),fullPage:true})}
  }
  const customer=await portal(390),staff=await portal(1024),owner=await portal(1440)
- stage='customer phone enrollment'; console.log(stage)
- await enter(customer,'/join/nagare-saraf',stack.phones.customer,'Asha Test')
+ stage='customer email enrollment with mobile lookup'; console.log(stage)
+ await enter(customer,'/join/nagare-saraf',stack.emails.customer,stack.phones.customer,'Asha Test')
  await expectUi(customer.getByRole('heading',{name:'Welcome, Asha Test'})).toBeVisible()
  await fits(customer)
  const member=(await stack.sql.query('select id,membership_code from memberships')).rows[0]
  assert.ok(member.id);assert.equal((await stack.sql.query('select count(*)::int n from memberships')).rows[0].n,1)
- stage='owner OTP and authenticator enrollment'; console.log(stage)
- await enter(owner,'/login?next=/admin',stack.phones.owner)
+ stage='owner email OTP and authenticator enrollment'; console.log(stage)
+ await enter(owner,'/login?next=/admin',stack.emails.owner)
  await owner.getByRole('button',{name:'Set up authenticator'}).click()
  await owner.getByText('Enter setup key manually').click()
  const secret=(await owner.locator('details code').innerText()).trim()
@@ -63,7 +68,7 @@ try {
  await owner.getByRole('button',{name:'Approve & publish version'}).click()
  await expectUi(owner.getByText('Scheme version approved and published.')).toBeVisible()
  stage='staff account and invoice preparation'; console.log(stage)
- await enter(staff,'/login?next=/staff',stack.phones.staff)
+ await enter(staff,'/login?next=/staff',stack.emails.staff)
  await expectUi(staff).toHaveURL(url=>url.pathname==='/staff')
  await staff.goto(stack.site+'/staff/scan')
  await staff.getByLabel('Enter a code or paste a QR link').fill(member.membership_code)
@@ -127,7 +132,7 @@ try {
  await customer.goto(stack.site+'/app/profile')
  await customer.getByRole('button',{name:'Sign out'}).click()
  await expectUi(customer).toHaveURL(stack.site+'/')
- await enter(customer,'/login',stack.phones.customer)
+ await enter(customer,'/login',stack.emails.customer)
  await expectUi(customer.getByText('1 / 5 stamps collected')).toBeVisible()
  assert.equal((await stack.sql.query('select count(*)::int n from memberships')).rows[0].n,1)
  console.log('Passed native browser journey: enrollment and OTP verification, owner MFA, scheme approval, staff scan and billing, customer camera denial and confirmation, atomic stamp, membership download, bilingual wallet across five viewport widths, owner reports/QR/CSV, sign-out and restored history.')

@@ -30,7 +30,7 @@ export async function Information({ page }: {page:InformationPage}) {
     terms: mr ? {
       title:"योजनेच्या अटी",lede:"या अटी सुवर्ण लाभ डिजिटल गोल्ड रिवॉर्ड्स योजनेतील सदस्यत्व, स्टॅम्प आणि सवलतींसाठी आहेत.",
       sections:[
-        ["सदस्यत्व", "तुमचे नाव आणि पडताळलेला भारतीय मोबाइल क्रमांक वापरून नोंदणी करा. तुमच्या खात्याचा OTP खाजगी ठेवा. दुकानाचा QR सदस्यत्व नोंदणीसाठी आहे."],
+        ["सदस्यत्व", "तुमचे नाव, काउंटर शोधासाठी भारतीय मोबाइल क्रमांक आणि पडताळलेला ईमेल (किंवा Google खाते) वापरून नोंदणी करा. तुमच्या ईमेलवरील पडताळणी कोड खाजगी ठेवा. दुकानाचा QR सदस्यत्व नोंदणीसाठी आहे."],
         ["पात्र बिल", "सध्याच्या योजनेनुसार एका बिलात पात्र सोन्याचे मूल्य किमान " + gold + " असावे. बिलातील पात्र रक्कम दुकानाकडून निश्चित केली जाते. GST, खडे किंवा इतर शुल्क स्वतंत्रपणे तपासा."],
         ["स्टॅम्प आणि सवलत", "एका पात्र बिलावर एकच स्टॅम्प मिळतो. अनुक्रमे " + rates + " सवलत प्रत्येक संबंधित खरेदीच्या पात्र घडणावळीवर लागू होते. सवलती एकत्र जोडल्या जात नाहीत."],
         ["बिलाची पुष्टी", "बिल क्रमांक, पात्र रक्कम, सवलत आणि अंतिम घडणावळ तपासा. तुमची पुष्टी आणि दुकानाकडून देयकाची अंतिम पडताळणी झाल्यानंतरच स्टॅम्प जमा होतो."],
@@ -40,7 +40,7 @@ export async function Information({ page }: {page:InformationPage}) {
     } : {
       title:"Scheme terms.",lede:"These terms describe membership, digital stamps and discounts in the Suvarn Labh Digital Gold Rewards program.",
       sections:[
-        ["Membership", "Register with your name and verified Indian mobile number. Keep your one-time sign-in code private. The store QR opens enrollment."],
+        ["Membership", "Register with your name, Indian mobile number for counter lookup, and verified email (or Continue with Google). Keep your one-time sign-in code private. The store QR opens enrollment."],
         ["Eligible invoices", "The current minimum eligible gold value is " + gold + " on a single invoice. The store determines the eligible gold value and making charges from the bill. Check the treatment of taxes, stones and other charges with the billing team."],
         ["Stamps and discounts", "One eligible invoice earns one stamp. The five rates in order are " + rates + ". Each rate applies exclusively to eligible making charges on its corresponding purchase. Rates do not accumulate."],
         ["Confirmation at the counter", "Review the invoice number, eligible amounts, discount and final making charges. The stamp is issued after you confirm the claim and the store verifies payment and finalizes the purchase."],
@@ -51,18 +51,18 @@ export async function Information({ page }: {page:InformationPage}) {
     privacy: mr ? {
       title:"गोपनीयता धोरण",lede:"नागरे सराफ अँड सन्स तुमचे सुवर्ण लाभ सदस्यत्व चालवण्यासाठी खालील माहिती वापरते.",
       sections:[
-        ["माहिती आणि वापर", "तुमचे नाव, पडताळलेला मोबाइल क्रमांक, भाषा आणि संमतीच्या नोंदी सदस्यत्वासाठी वापरल्या जातात. सदस्य क्रमांक, पात्र बिलांची रक्कम, स्टॅम्प, परतावे आणि बचत तुमचे कार्ड व खरेदी इतिहास चालवण्यासाठी वापरले जातात."],
-        ["सदस्य QR आणि प्रवेश", "तुमच्या सदस्य QR मध्ये सदस्यत्वाचा अभिज्ञापक असतो. अधिकृत कर्मचारी सदस्य शोधण्यासाठी आणि बिल पडताळण्यासाठी तो वापरू शकतात. तुमचे वैयक्तिक खाते OTP ने सुरक्षित केले जाते."],
-        ["सेवा पुरवठादार आणि संदेश", "खाते पडताळणीसाठी तुमचा मोबाइल क्रमांक प्रमाणीकरण व SMS सेवा पुरवठादारांकडून प्रक्रिया केला जातो. योजनेतील नोंदी आणि सेवा संदेश चालवण्यासाठी होस्टिंग, डेटाबेस व कॉन्फिगर केलेल्या संदेश सेवा वापरल्या जातात. विपणन संमती स्वतंत्र आणि ऐच्छिक आहे."],
-        ["कुकीज व प्राधान्ये", "लॉगिन सत्र, प्रलंबित OTP आणि भाषा निवड जतन करण्यासाठी आवश्यक कुकीज वापरल्या जातात. तुमच्या प्रोफाइलमधून भाषा किंवा संदेश प्राधान्ये बदला."],
+        ["माहिती आणि वापर", "तुमचे नाव, ईमेल पत्ता, काउंटरवरील शोधासाठी मोबाइल क्रमांक, भाषा आणि संमतीच्या नोंदी सदस्यत्वासाठी वापरल्या जातात. सदस्य क्रमांक, पात्र बिलांची रक्कम, स्टॅम्प, परतावे आणि बचत तुमचे कार्ड व खरेदी इतिहास चालवण्यासाठी वापरले जातात."],
+        ["सदस्य QR आणि प्रवेश", "तुमच्या सदस्य QR मध्ये सदस्यत्वाचा अभिज्ञापक असतो. अधिकृत कर्मचारी सदस्य शोधण्यासाठी आणि बिल पडताळण्यासाठी तो वापरू शकतात. तुमचे वैयक्तिक खाते ईमेल पडताळणी किंवा Google लॉगिनने सुरक्षित केले जाते."],
+        ["सेवा पुरवठादार आणि संदेश", "खाते पडताळणीसाठी तुमचा ईमेल प्रमाणीकरण व ईमेल सेवा पुरवठादारांकडून प्रक्रिया केला जातो. योजनेतील नोंदी आणि सेवा संदेश चालवण्यासाठी होस्टिंग, डेटाबेस व कॉन्फिगर केलेल्या संदेश सेवा वापरल्या जातात. विपणन संमती स्वतंत्र आणि ऐच्छिक आहे."],
+        ["कुकीज व प्राधान्ये", "लॉगिन सत्र, प्रलंबित पडताळणी आणि भाषा निवड जतन करण्यासाठी आवश्यक कुकीज वापरल्या जातात. तुमच्या प्रोफाइलमधून भाषा किंवा संदेश प्राधान्ये बदला."],
         ["प्रत, दुरुस्ती किंवा हटवण्याची विनंती", "तुमच्या खात्याची प्रत किंवा दुरुस्ती मागण्यासाठी तुमचे प्रोफाइल उघडा किंवा दुकानाशी संपर्क करा. खाते हटवण्याच्या विनंतीची ओळख पडताळली जाते. आवश्यक बिलिंग आणि ऑडिट नोंदी दुकानाच्या नोंदधारणेच्या कर्तव्यांनुसार हाताळल्या जातात."],
       ],
     } : {
       title:"Privacy policy.",lede:"Nagare Saraf & Sons uses the following information to operate your Suvarn Labh membership.",
       sections:[
-        ["Information used by the program", "Your name, verified mobile number, language and consent records support your membership. Membership identifiers, eligible invoice amounts, stamp events, refunds and savings support the card and purchase history."],
-        ["Membership QR and access", "Your membership QR contains a membership identifier. Authorized store staff use it to locate your card and verify purchases. A one-time mobile code protects access to your customer account."],
-        ["Service providers and messages", "The authentication and SMS providers process your mobile number to deliver sign-in codes. Hosting, database and configured messaging providers process the records needed to operate the program and its service messages. Marketing consent is separate and optional."],
+        ["Information used by the program", "Your name, verified email, mobile number for counter lookup, language and consent records support your membership. Membership identifiers, eligible invoice amounts, stamp events, refunds and savings support the card and purchase history."],
+        ["Membership QR and access", "Your membership QR contains a membership identifier. Authorized store staff use it to locate your card and verify purchases. Email verification or Google sign-in protects access to your customer account."],
+        ["Service providers and messages", "Authentication and email providers process your email address to deliver sign-in verification. Hosting, database and configured messaging providers process the records needed to operate the program and its service messages. Marketing consent is separate and optional."],
         ["Cookies and preferences", "Essential cookies maintain your authenticated session, pending verification and selected language. You can update your language and communication preferences in your profile."],
         ["Copies, corrections and deletion requests", "Use your profile or contact the store to request a copy or correction of your account information. The store verifies account deletion requests and handles invoice and audit records according to its recordkeeping obligations."],
       ],

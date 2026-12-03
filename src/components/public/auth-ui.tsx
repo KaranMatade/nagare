@@ -6,9 +6,9 @@ import { useRouter, unstable_rethrow } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Mail, Smartphone } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { emailSchema, phoneSchema } from "@/lib/validation";
-import { completeOAuthEnrollment, requestEmailOtp, requestOtp, resendOtp, startGoogleAuth, verifyOtp } from "@/lib/auth-actions";
+import { completeOAuthEnrollment, requestEmailOtp, resendOtp, startGoogleAuth, verifyOtp } from "@/lib/auth-actions";
 import type { PublicLanguage } from "./language";
 
 type EntryProps = {
@@ -17,19 +17,20 @@ type EntryProps = {
   slug: string;
   next: string;
   active: boolean;
-  authReady?: boolean;
+  dbReady?: boolean;
   emailReady?: boolean;
+  googleVisible?: boolean;
   googleReady?: boolean;
   oauthUser?: { name: string; email: string } | null;
 };
 
-function GoogleButton({ lang, slug, next }: { lang: PublicLanguage; slug: string; next: string }) {
+function GoogleButton({ lang, slug, next, showDivider }: { lang: PublicLanguage; slug: string; next: string; showDivider: boolean }) {
   const mr = lang === "mr";
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   return (
     <div className="sl-oauth-block">
-      <div className="sl-auth-divider"><span>{mr ? "किंवा" : "or"}</span></div>
+      {showDivider && <div className="sl-auth-divider"><span>{mr ? "किंवा" : "or"}</span></div>}
       <button
         type="button"
         className="sl-button sl-google-btn"
@@ -146,26 +147,14 @@ export function AuthEntry({
   slug,
   next,
   active,
-  authReady = active,
+  dbReady = false,
   emailReady = false,
+  googleVisible = false,
   googleReady = false,
   oauthUser = null,
 }: EntryProps) {
   const mr = lang === "mr";
   const join = mode === "join";
-  const [channel, setChannel] = useState<"sms" | "email">(authReady ? "sms" : emailReady ? "email" : "sms");
-
-  const phoneFormSchema = z.object({
-    phone: z.string().trim().refine(value => phoneSchema.safeParse(value).success, mr ? "वैध १० अंकी भारतीय मोबाइल क्रमांक द्या." : "Enter a valid 10-digit Indian mobile number."),
-    fullName: join ? z.string().trim().min(2, mr ? "तुमचे पूर्ण नाव द्या." : "Enter your full name.").max(100) : z.string().optional(),
-    terms: join ? z.boolean().refine(Boolean, mr ? "पुढे जाण्यासाठी अटी स्वीकारा." : "Accept the terms to join.") : z.boolean().optional(),
-    marketing: z.boolean().optional(),
-  });
-  type PhoneFields = z.infer<typeof phoneFormSchema>;
-  const phoneForm = useForm<PhoneFields>({
-    resolver: zodResolver(phoneFormSchema),
-    defaultValues: { fullName: "", phone: "", terms: false, marketing: false },
-  });
 
   const emailFormSchema = z.object({
     email: z.string().trim().refine(value => emailSchema.safeParse(value).success, mr ? "वैध ईमेल पत्ता द्या." : "Enter a valid email address."),
@@ -187,18 +176,6 @@ export function AuthEntry({
     return <OAuthFinishForm lang={lang} slug={slug} next={next} oauthUser={oauthUser} />;
   }
 
-  function submitPhone(fields: PhoneFields) {
-    if (pending) return;
-    setError("");
-    const form = new FormData();
-    form.set("mode", mode); form.set("phone", fields.phone); form.set("storeSlug", slug); form.set("next", next);
-    if (join) { form.set("fullName", fields.fullName ?? ""); if (fields.terms) form.set("terms", "on"); if (fields.marketing) form.set("marketing", "on"); }
-    startTransition(async () => {
-      try { const result = await requestOtp(form); if (result?.error) setError(result.error); }
-      catch (cause) { unstable_rethrow(cause); setError(mr ? "सेवेशी संपर्क झाला नाही. पुन्हा प्रयत्न करा." : "Could not reach the sign-in service. Please try again."); }
-    });
-  }
-
   function submitEmail(fields: EmailFields) {
     if (pending) return;
     setError("");
@@ -216,92 +193,59 @@ export function AuthEntry({
     });
   }
 
-  const showMethodTabs = emailReady;
-  const mobileUnavailableMsg = !join && !active
-    ? (mr ? "मोबाइल लॉगिन सध्या उपलब्ध नाही. कृपया दुकानाशी संपर्क साधा." : "Mobile login is awaiting SMS service setup. Please contact the store.")
-    : join && !authReady
-      ? (mr ? "नवीन नोंदणीसाठी मोबाइल OTP सेवा सध्या कार्यान्वित होत आहे. कृपया दुकानाशी संपर्क साधा." : "Enrollment OTP is awaiting SMS service setup. Please contact the store.")
-      : join && !active
-        ? (mr ? "या दुकानात सध्या नवीन नोंदणी बंद आहे." : "Enrollment is currently closed at this store.")
+  const unavailableMsg = join && !active
+    ? (mr ? "या दुकानात सध्या नवीन नोंदणी बंद आहे." : "Enrollment is currently closed at this store.")
+    : !dbReady
+      ? (mr ? "ईमेल आणि Google लॉगिन सेवा होस्टिंग सेटिंग्जची प्रतीक्षा करत आहे. कृपया दुकानाशी संपर्क साधा." : "Sign-in is awaiting hosting environment configuration (SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY).")
+      : !emailReady
+        ? (mr ? "ईमेल कोड पडताळणी सध्या होस्टिंग सेटिंग्जची प्रतीक्षा करत आहे." : "Email verification is awaiting AUTH_FLOW_SECRET configuration in hosting settings.")
         : null;
 
   return <>
     <h1>{join ? (mr ? "सुवर्ण लाभमध्ये सामील व्हा" : "Join Suvarn Labh.") : (mr ? "खात्यात लॉगिन करा" : "Welcome back.")}</h1>
     <p className="sl-form-lede">
       {join
-        ? (mr ? "डिजिटल स्टॅम्प कार्ड मिळवण्यासाठी तुमचा मोबाइल किंवा ईमेल पडताळा." : "Verify your mobile number or email to open your digital stamp card.")
-        : (mr ? "नोंदणीकृत मोबाइल किंवा ईमेलवर सहा अंकी कोड मिळवा." : "We’ll send a six-digit verification code to open your membership card.")}
+        ? (mr ? "काउंटरवरील बिलांसाठी तुमचा मोबाइल क्रमांक नोंदवा आणि ईमेल पडताळणी किंवा Google द्वारे तुमचे डिजिटल स्टॅम्प कार्ड उघडा." : "Enter your mobile number for counter lookup and verify your email (or use Google) to open your digital stamp card.")
+        : (mr ? "तुमचे सदस्यत्व कार्ड उघडण्यासाठी ईमेल पडताळणी कोड मिळवा किंवा Google ने लॉगिन करा." : "Enter your email address for a six-digit verification code, or continue with Google.")}
     </p>
 
-    {mobileUnavailableMsg && (
-      <p className={join && authReady && !active ? "sl-feedback sl-error" : "sl-feedback"} role="status">
-        {mobileUnavailableMsg}
+    {unavailableMsg && (
+      <p className={join && !active ? "sl-feedback sl-error" : "sl-feedback"} role="status">
+        {unavailableMsg}
       </p>
     )}
 
-    {showMethodTabs && (
-      <div className="sl-auth-tabs" role="tablist" aria-label={mr ? "लॉगिन पर्याय" : "Sign-in method"}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={channel === "email"}
-          className={channel === "email" ? "is-active" : undefined}
-          onClick={() => { setChannel("email"); setError(""); }}
-        >
-          <Mail size={15} aria-hidden="true" />
-          {mr ? "ईमेल कोड (मोफत)" : "Email code (Free)"}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={channel === "sms"}
-          className={channel === "sms" ? "is-active" : undefined}
-          onClick={() => { setChannel("sms"); setError(""); }}
-        >
-          <Smartphone size={15} aria-hidden="true" />
-          {mr ? "मोबाइल OTP" : "Mobile OTP"}
-        </button>
-      </div>
-    )}
-
-    {channel === "sms" && !mobileUnavailableMsg && (
-      <form onSubmit={phoneForm.handleSubmit(submitPhone)} noValidate>
-        {join && <label className="sl-field"><span>{mr ? "पूर्ण नाव" : "Full name"}</span><input autoComplete="name" maxLength={100} aria-invalid={!!phoneForm.formState.errors.fullName} aria-describedby={phoneForm.formState.errors.fullName ? "sl-name-error" : undefined} {...phoneForm.register("fullName")}/>{phoneForm.formState.errors.fullName && <small id="sl-name-error" className="sl-field-error">{phoneForm.formState.errors.fullName.message}</small>}</label>}
-        <label className="sl-field"><span>{mr ? "भारतीय मोबाइल क्रमांक" : "Indian mobile number"}</span><div className="sl-phone"><span aria-hidden="true">+91</span><input inputMode="numeric" type="tel" autoComplete="tel-national" maxLength={24} aria-invalid={!!phoneForm.formState.errors.phone} aria-describedby={phoneForm.formState.errors.phone ? "sl-phone-error" : undefined} {...phoneForm.register("phone")}/></div>{phoneForm.formState.errors.phone && <small id="sl-phone-error" className="sl-field-error">{phoneForm.formState.errors.phone.message}</small>}</label>
-        {join && <>
-          <label className="sl-check"><input type="checkbox" aria-invalid={!!phoneForm.formState.errors.terms} aria-describedby={phoneForm.formState.errors.terms ? "sl-terms-error" : undefined} {...phoneForm.register("terms")}/><span>{mr ? <>मी <Link href="/terms" target="_blank">योजनेच्या अटी</Link> आणि <Link href="/privacy" target="_blank">गोपनीयता धोरण</Link> स्वीकारतो / स्वीकारते.</> : <>I accept the <Link href="/terms" target="_blank">scheme terms</Link> and <Link href="/privacy" target="_blank">privacy policy</Link>.</>}</span></label>
-          {phoneForm.formState.errors.terms && <p id="sl-terms-error" className="sl-field-error">{phoneForm.formState.errors.terms.message}</p>}
-          <label className="sl-check"><input type="checkbox" {...phoneForm.register("marketing")}/><span>{mr ? "दुकानाकडून विपणन संदेश मिळवण्यास मी संमती देतो / देते (ऐच्छिक)." : "I would like to receive marketing updates from the store (optional)."}</span></label>
-        </>}
-        {error && <p className="sl-feedback sl-error" role="alert">{error}</p>}
-        <button type="submit" className="sl-button sl-dark" disabled={pending}>{pending ? (mr ? "पाठवत आहे…" : "Sending…") : (mr ? "OTP पाठवा" : "Send OTP")} <ArrowRight size={17}/></button>
-      </form>
-    )}
-
-    {channel === "email" && emailReady && (
+    {emailReady && (
       <form onSubmit={emailForm.handleSubmit(submitEmail)} noValidate>
-        {join && <label className="sl-field"><span>{mr ? "पूर्ण नाव" : "Full name"}</span><input autoComplete="name" maxLength={100} aria-invalid={!!emailForm.formState.errors.fullName} {...emailForm.register("fullName")}/>{emailForm.formState.errors.fullName && <small className="sl-field-error">{emailForm.formState.errors.fullName.message}</small>}</label>}
-        <label className="sl-field"><span>{mr ? "ईमेल पत्ता" : "Email address"}</span><input type="email" autoComplete="email" maxLength={254} aria-invalid={!!emailForm.formState.errors.email} {...emailForm.register("email")}/>{emailForm.formState.errors.email && <small className="sl-field-error">{emailForm.formState.errors.email.message}</small>}</label>
-        {join && <label className="sl-field"><span>{mr ? "भारतीय मोबाइल क्रमांक (काउंटर बिलांसाठी)" : "Indian mobile number (for counter lookup)"}</span><div className="sl-phone"><span aria-hidden="true">+91</span><input inputMode="numeric" type="tel" autoComplete="tel-national" maxLength={24} aria-invalid={!!emailForm.formState.errors.phone} {...emailForm.register("phone")}/></div>{emailForm.formState.errors.phone && <small className="sl-field-error">{emailForm.formState.errors.phone.message}</small>}</label>}
+        {join && <label className="sl-field"><span>{mr ? "पूर्ण नाव" : "Full name"}</span><input autoComplete="name" maxLength={100} aria-invalid={!!emailForm.formState.errors.fullName} aria-describedby={emailForm.formState.errors.fullName ? "sl-name-error" : undefined} {...emailForm.register("fullName")}/>{emailForm.formState.errors.fullName && <small id="sl-name-error" className="sl-field-error">{emailForm.formState.errors.fullName.message}</small>}</label>}
+        {join && <label className="sl-field"><span>{mr ? "भारतीय मोबाइल क्रमांक (काउंटरवरील कार्ड शोधण्यासाठी — OTP नाही)" : "Indian mobile number (for counter lookup — no OTP required)"}</span><div className="sl-phone"><span aria-hidden="true">+91</span><input inputMode="numeric" type="tel" autoComplete="tel-national" maxLength={24} aria-invalid={!!emailForm.formState.errors.phone} aria-describedby={emailForm.formState.errors.phone ? "sl-phone-error" : undefined} {...emailForm.register("phone")}/></div>{emailForm.formState.errors.phone && <small id="sl-phone-error" className="sl-field-error">{emailForm.formState.errors.phone.message}</small>}</label>}
+        <label className="sl-field"><span>{mr ? "ईमेल पत्ता" : "Email address"}</span><input type="email" autoComplete="email" maxLength={254} aria-invalid={!!emailForm.formState.errors.email} aria-describedby={emailForm.formState.errors.email ? "sl-email-error" : undefined} {...emailForm.register("email")}/>{emailForm.formState.errors.email && <small id="sl-email-error" className="sl-field-error">{emailForm.formState.errors.email.message}</small>}</label>
         {join && <>
-          <label className="sl-check"><input type="checkbox" aria-invalid={!!emailForm.formState.errors.terms} {...emailForm.register("terms")}/><span>{mr ? <>मी <Link href="/terms" target="_blank">योजनेच्या अटी</Link> आणि <Link href="/privacy" target="_blank">गोपनीयता धोरण</Link> स्वीकारतो / स्वीकारते.</> : <>I accept the <Link href="/terms" target="_blank">scheme terms</Link> and <Link href="/privacy" target="_blank">privacy policy</Link>.</>}</span></label>
-          {emailForm.formState.errors.terms && <p className="sl-field-error">{emailForm.formState.errors.terms.message}</p>}
+          <label className="sl-check"><input type="checkbox" aria-invalid={!!emailForm.formState.errors.terms} aria-describedby={emailForm.formState.errors.terms ? "sl-terms-error" : undefined} {...emailForm.register("terms")}/><span>{mr ? <>मी <Link href="/terms" target="_blank">योजनेच्या अटी</Link> आणि <Link href="/privacy" target="_blank">गोपनीयता धोरण</Link> स्वीकारतो / स्वीकारते.</> : <>I accept the <Link href="/terms" target="_blank">scheme terms</Link> and <Link href="/privacy" target="_blank">privacy policy</Link>.</>}</span></label>
+          {emailForm.formState.errors.terms && <p id="sl-terms-error" className="sl-field-error">{emailForm.formState.errors.terms.message}</p>}
           <label className="sl-check"><input type="checkbox" {...emailForm.register("marketing")}/><span>{mr ? "दुकानाकडून विपणन संदेश मिळवण्यास मी संमती देतो / देते (ऐच्छिक)." : "I would like to receive marketing updates from the store (optional)."}</span></label>
         </>}
         {error && <p className="sl-feedback sl-error" role="alert">{error}</p>}
-        <button type="submit" className="sl-button sl-dark" disabled={pending}>{pending ? (mr ? "पाठवत आहे…" : "Sending…") : (mr ? "ईमेल कोड पाठवा" : "Send email code")} <ArrowRight size={17}/></button>
+        <button type="submit" className="sl-button sl-dark" disabled={pending}>{pending ? (mr ? "पाठवत आहे…" : "Sending…") : (join ? (mr ? "ईमेल पडताळा आणि सामील व्हा" : "Verify email & join") : (mr ? "ईमेल कोड पाठवा" : "Send email code"))} <ArrowRight size={17}/></button>
       </form>
     )}
 
-    {googleReady && <GoogleButton lang={lang} slug={slug} next={next} />}
+    {googleVisible && <GoogleButton lang={lang} slug={slug} next={next} showDivider={emailReady} />}
+    {googleVisible && !googleReady && (
+      <p className="sl-auth-note">
+        {mr
+          ? "टिप: Google लॉगिन सक्रिय करण्यासाठी Supabase Authentication → Providers मध्ये Google Client ID जोडा."
+          : "Note: Enable the Google provider in Supabase Authentication → Providers to activate one-click Google sign-in."}
+      </p>
+    )}
 
     <p className="sl-auth-note">{join ? (mr ? "आधीपासून सदस्य आहात?" : "Already a member?") : (mr ? "पहिलीच भेट?" : "New to Suvarn Labh?")} <Link href={(join ? "/login" : "/join/" + encodeURIComponent(slug)) + (next ? "?next=" + encodeURIComponent(next) : "")}>{join ? (mr ? "लॉगिन करा" : "Log in") : (mr ? "नोंदणी करा" : "Join rewards")}</Link></p>
-    {!join && <p className="sl-auth-note"><Link href="/contact">{mr ? "मोबाइल क्रमांक उपलब्ध नाही?" : "Lost access to your number?"}</Link></p>}
+    {!join && <p className="sl-auth-note"><Link href="/contact">{mr ? "नोंदणीकृत ईमेल किंवा मोबाइल बदलला आहे?" : "Lost access to your email or number?"}</Link></p>}
   </>;
 }
 
-type OtpProps = { lang: PublicLanguage; targetLabel: string; channel: "sms" | "email"; readyAt: number; expiresAt: number; back: string };
-export function OtpForm({lang,targetLabel,channel,readyAt,expiresAt,back}: OtpProps) {
+type OtpProps = { lang: PublicLanguage; targetLabel: string; readyAt: number; expiresAt: number; back: string };
+export function OtpForm({lang,targetLabel,readyAt,expiresAt,back}: OtpProps) {
   const mr = lang === "mr";
   const router = useRouter();
   const [clock, setClock] = useState<number | null>(null);
@@ -325,11 +269,11 @@ export function OtpForm({lang,targetLabel,channel,readyAt,expiresAt,back}: OtpPr
     });
   }
   return <>
-    <h1>{mr ? "कोड पडताळा" : "Verify your code."}</h1>
+    <h1>{mr ? "ईमेल कोड पडताळा" : "Verify your email."}</h1>
     <p className="sl-form-lede">
-      {channel === "email"
-        ? (mr ? `${targetLabel} या ईमेलवर पाठवलेला सहा अंकी कोड द्या.` : `Enter the six-digit code sent to ${targetLabel}.`)
-        : (mr ? `${targetLabel} या क्रमांकावर पाठवलेला सहा अंकी कोड द्या.` : `Enter the six-digit code sent to your mobile number ending in ${targetLabel}.`)}
+      {mr
+        ? `${targetLabel} या ईमेलवर पाठवलेला सहा अंकी कोड द्या (किंवा ईमेलमधील पडताळणी लिंकवर क्लिक करा).`
+        : `Enter the six-digit code sent to ${targetLabel} (or open the verification link in your email).`}
     </p>
     {expired ? <p className="sl-feedback sl-error" role="status">{mr ? "या विनंतीची मुदत संपली आहे." : "Your verification session has expired."} <Link href={back} className="sl-inline">{mr ? "पुन्हा सुरू करा" : "Start again"}</Link></p> : <>
       <form onSubmit={event=>{event.preventDefault();submit(false);}}>
@@ -339,6 +283,6 @@ export function OtpForm({lang,targetLabel,channel,readyAt,expiresAt,back}: OtpPr
       <button className="sl-textbutton" type="button" disabled={pending || seconds !== 0} onClick={()=>submit(true)}>{mr ? "कोड पुन्हा पाठवा" : "Resend code"}{seconds !== null && seconds > 0 ? " (" + seconds + "s)" : ""}</button>
     </>}
     {feedback && <p className={"sl-feedback" + (feedback.error ? " sl-error" : "")} role={feedback.error ? "alert" : "status"}>{feedback.message}</p>}
-    <p className="sl-auth-note"><Link href={back}>{mr ? "दुसरा क्रमांक किंवा ईमेल वापरा" : "Use a different mobile or email"}</Link></p>
+    <p className="sl-auth-note"><Link href={back}>{mr ? "दुसरा ईमेल वापरा" : "Use a different email"}</Link></p>
   </>;
 }

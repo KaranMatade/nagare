@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { clearPendingOtp, getPendingOtp } from '@/lib/auth-flow'
 import { safeNext, storeSlug } from '@/lib/validation'
 
 export async function GET(req: Request) {
@@ -44,10 +45,32 @@ export async function GET(req: Request) {
     .maybeSingle()
 
   if (member) {
+    await clearPendingOtp().catch(() => {})
     return NextResponse.redirect(`${origin}${next}`)
   }
 
+  const pending = await getPendingOtp().catch(() => null)
+  if (
+    pending?.mode === 'join' &&
+    pending.phone &&
+    pending.email &&
+    user.email &&
+    pending.email.toLowerCase() === user.email.toLowerCase()
+  ) {
+    const enrolled = await db.rpc('enroll_member_with_phone', {
+      p_slug: pending.slug,
+      p_name: pending.name,
+      p_phone: pending.phone,
+      p_marketing: pending.marketing,
+      p_lang: pending.lang,
+    })
+    if (!enrolled.error) {
+      await clearPendingOtp().catch(() => {})
+      return NextResponse.redirect(`${origin}${pending.next || next}`)
+    }
+  }
+
   return NextResponse.redirect(
-    `${origin}/join/${encodeURIComponent(slug)}?oauth=google&next=${encodeURIComponent(next)}`,
+    `${origin}/join/${encodeURIComponent(slug)}?oauth=complete&next=${encodeURIComponent(next)}`,
   )
 }
